@@ -113,13 +113,14 @@ cpu{hart_id}: cpu@{hart_id} {{
 """.strip()
 
     def __gen_cpus(self):
+        linebreak_char = "\n";
         return f"""
 cpus {{
     #address-cells = <1>;
     #size-cells = <0>;
     timebase-frequency = <{self.timebase_freq}>;
 
-{DTSGen.indent('\n'.join(self.__gen_cpu_node(hart_id, self.isa_extensions) + "\n" for hart_id in range(self.nr_harts)))}
+{DTSGen.indent(linebreak_char.join(self.__gen_cpu_node(hart_id, self.isa_extensions) + linebreak_char for hart_id in range(self.nr_harts)))}
 }};
 """.strip()
 
@@ -333,6 +334,7 @@ soc {{
         return self
 
     def gen_dts(self):
+        linebreak_char = "\n";
         compatible_list = ", ".join(f'"{compatible}"' for compatible in self.compatible)
         return f"""
 /dts-v1/;
@@ -348,7 +350,7 @@ soc {{
 {DTSGen.indent(f'rng-seed = /bits/ 8 <{" ".join(f"0x{b:02x}" for b in self.rng_seed)}>;', 8) if self.rng_seed else ''}
     }};
 
-{DTSGen.indent('\n'.join(self.__gen_memory(start, size) for (start, size) in self.memories))}
+{DTSGen.indent(linebreak_char.join(self.__gen_memory(start, size) for (start, size) in self.memories))}
 
 {DTSGen.indent(self.__gen_cpus())}
 
